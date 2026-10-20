@@ -238,6 +238,9 @@ function Store(args = {}) {
 					if (itemIds[j].size
 						&& [...itemIds[j]].every((id) => itemIds[i].has(id))
 					) {
+						// Canvases are removed from items below, so keep their IDs to
+						// determine whether the current page is part of this structure
+						structure.canvasIds ||= [...itemIds[i]];
 						structure.items = (structure.items || []).filter((item) => item.label);
 						structure.items.push(structure2);
 

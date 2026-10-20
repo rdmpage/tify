@@ -46,29 +46,23 @@ export default {
 			const firstPage = this.getFirstPage(structure);
 			return this.$store.localize(this.$store.manifest.items[firstPage - 1]?.label);
 		},
-		// TODO: Add unit test
-		getLastPage(structure) {
-			if (structure.items) {
-				return this.getLastPage(structure.items.at(-1));
+		getCanvasIds(structure) {
+			if (!structure.items) {
+				return [structure.id];
 			}
 
-			const index = this.$store.manifest.items.findLastIndex((item) => item.id === structure.id);
-			return index < 0 ? this.$store.manifest.items.length : index + 1;
+			return [
+				...(structure.canvasIds || []),
+				...structure.items.flatMap((item) => this.getCanvasIds(item)),
+			];
 		},
 		// TODO: Add unit test
 		isCurrentPageInStructure(structure) {
-			const currentCanvasIds = this.$store.manifest.items
-				.filter((item, index) => this.$store.options.pages.includes(index + 1))
-				.map((canvas) => canvas.id);
-
-			if (currentCanvasIds.some((id) => structure.items?.some((item) => item.id === id))) {
-				return true;
-			}
-
-			const firstPage = structure.firstPage || this.getFirstPage(structure);
-			const lastPage = structure.lastPage || this.getLastPage(structure);
-
-			return this.$store.options.pages.some((page) => page >= firstPage && page <= lastPage);
+			// Ranges need not be contiguous, so check canvas membership rather than
+			// whether the current page lies between the first and last page
+			const canvasIds = new Set(this.getCanvasIds(structure));
+			return this.$store.manifest.items
+				.some((canvas, index) => this.$store.options.pages.includes(index + 1) && canvasIds.has(canvas.id));
 		},
 		setPage(page) {
 			this.$store.setPage(page);
